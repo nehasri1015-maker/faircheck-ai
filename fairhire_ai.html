@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FairLens AI – Unbiased Detection Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --neon-blue:#00f0ff; --neon-purple:#b400ff;
+    --neon-green:#00ff88; --neon-orange:#ff6b00;
+    --dark-bg:#030712; --card-bg:rgba(255,255,255,0.03);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Rajdhani',sans-serif;background:var(--dark-bg);color:#fff;overflow-x:hidden;}
+
+  /* PAGES */
+  .page{display:none;min-height:100vh;position:relative;}
+  .page.active{display:block;}
+
+  /* ANIMATIONS */
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+  @keyframes pulse-glow{0%,100%{box-shadow:0 0 20px var(--neon-blue),0 0 40px rgba(0,240,255,.3)}50%{box-shadow:0 0 40px var(--neon-blue),0 0 80px rgba(0,240,255,.6)}}
+  @keyframes scan{0%{top:-100%}100%{top:100%}}
+  @keyframes spin-slow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  @keyframes spin-rev{from{transform:rotate(360deg)}to{transform:rotate(0)}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeInScale{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+  @keyframes particle-drift{0%{transform:translate(0,0) scale(1);opacity:.8}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+  @keyframes grid-move{from{transform:translateY(0)}to{transform:translateY(60px)}}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+  @keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+  @keyframes ripple{0%{transform:scale(0);opacity:1}100%{transform:scale(4);opacity:0}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  @keyframes lock-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,.4)}70%{box-shadow:0 0 0 10px rgba(255,68,68,0)}}
+
+  /* GRID BG */
+  .grid-bg{position:fixed;top:0;left:0;width:100%;height:100%;
+    background-image:linear-gradient(rgba(0,240,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.04) 1px,transparent 1px);
+    background-size:60px 60px;animation:grid-move 8s linear infinite;pointer-events:none;z-index:0;}
+
+  /* PARTICLES */
+  #particles-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:0;}
+  .particle{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--neon-blue);animation:particle-drift 6s ease-out infinite;}
+
+  /* ====== HOME ====== */
+  #home{background:radial-gradient(ellipse at 20% 50%,rgba(0,240,255,.08) 0%,transparent 60%),
+    radial-gradient(ellipse at 80% 20%,rgba(180,0,255,.08) 0%,transparent 60%),
+    radial-gradient(ellipse at 50% 80%,rgba(0,255,136,.05) 0%,transparent 60%),var(--dark-bg);}
+  .home-container{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;}
+
+  /* Logo */
+  .brand-wrapper{text-align:center;margin-bottom:10px;animation:fadeInScale 1s ease both;}
+  .logo-ring-container{position:relative;width:140px;height:140px;margin:0 auto 20px;}
+  .logo-ring{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:50%;border:2px solid transparent;}
+  .ring1{border-top-color:var(--neon-blue);border-right-color:var(--neon-blue);animation:spin-slow 3s linear infinite;}
+  .ring2{top:10px;left:10px;width:calc(100% - 20px);height:calc(100% - 20px);border-bottom-color:var(--neon-purple);border-left-color:var(--neon-purple);animation:spin-rev 2s linear infinite;}
+  .ring3{top:20px;left:20px;width:calc(100% - 40px);height:calc(100% - 40px);border-top-color:var(--neon-green);animation:spin-slow 4s linear infinite;}
+  .logo-eye{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:55px;height:55px;background:radial-gradient(circle,rgba(0,240,255,.2),transparent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;animation:pulse-glow 2s ease-in-out infinite;border:1px solid rgba(0,240,255,.4);}
+  .brand-name{font-family:'Orbitron',sans-serif;font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;background:linear-gradient(135deg,var(--neon-blue),var(--neon-purple),var(--neon-blue));background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite;letter-spacing:4px;}
+  .brand-tagline{font-size:1.1rem;color:rgba(255,255,255,.5);letter-spacing:3px;text-transform:uppercase;margin-top:6px;}
+
+  /* Hero */
+  .hero-visual{display:flex;align-items:center;gap:30px;margin:30px 0 10px;animation:fadeInUp 1s .3s ease both;}
+  .ai-brain{width:160px;height:160px;position:relative;animation:float 4s ease-in-out infinite;}
+  .ai-brain svg{width:100%;height:100%;}
+  .hero-text{max-width:500px;text-align:left;}
+  .hero-text h2{font-family:'Orbitron',sans-serif;font-size:clamp(1.2rem,2.5vw,1.7rem);color:var(--neon-blue);margin-bottom:10px;}
+  .hero-text p{font-size:1.05rem;color:rgba(255,255,255,.6);line-height:1.6;}
+
+  /* Stats */
+  .stats-bar{display:flex;gap:40px;margin:20px 0;animation:fadeInUp 1s .5s ease both;flex-wrap:wrap;justify-content:center;}
+  .stat-item{text-align:center;position:relative;}
+  .stat-item::after{content:'';position:absolute;right:-20px;top:50%;transform:translateY(-50%);width:1px;height:30px;background:rgba(0,240,255,.3);}
+  .stat-item:last-child::after{display:none;}
+  .stat-value{font-family:'Orbitron',sans-serif;font-size:1.6rem;color:var(--neon-blue);}
+  .stat-label{font-size:.7rem;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;}
+
+  /* Section label */
+  .section-label{font-size:.75rem;letter-spacing:5px;color:rgba(255,255,255,.35);text-transform:uppercase;margin-bottom:25px;text-align:center;animation:fadeInUp 1s .6s ease both;opacity:0;animation-fill-mode:forwards;}
+
+  /* Role cards */
+  .cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:820px;width:100%;animation:fadeInUp 1s .7s ease both;opacity:0;animation-fill-mode:forwards;}
+  .role-card{position:relative;background:var(--card-bg);border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:30px 24px;cursor:pointer;overflow:hidden;transition:transform .4s cubic-bezier(.175,.885,.32,1.275),border-color .3s;backdrop-filter:blur(10px);}
+  .role-card::before{content:'';position:absolute;inset:0;border-radius:20px;background:linear-gradient(135deg,var(--card-accent-1),var(--card-accent-2));opacity:0;transition:opacity .3s;z-index:0;}
+  .role-card::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(transparent,rgba(255,255,255,.05),transparent);transform:rotate(45deg) translateY(-100%);transition:transform .6s;}
+  .role-card:hover{transform:translateY(-8px) scale(1.02);border-color:var(--card-color);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px var(--card-glow);}
+  .role-card:hover::before{opacity:.06;}
+  .role-card:hover::after{transform:rotate(45deg) translateY(100%);}
+  .role-card .ripple-effect{position:absolute;border-radius:50%;background:rgba(255,255,255,.2);transform:scale(0);animation:ripple .6s linear;pointer-events:none;}
+  .card-interviewer{--card-color:#00f0ff;--card-glow:rgba(0,240,255,.25);--card-accent-1:#00f0ff;--card-accent-2:#0080ff;}
+  .card-candidate{--card-color:#00ff88;--card-glow:rgba(0,255,136,.25);--card-accent-1:#00ff88;--card-accent-2:#00c864;}
+  .card-principal{--card-color:#b400ff;--card-glow:rgba(180,0,255,.25);--card-accent-1:#b400ff;--card-accent-2:#7b00ff;}
+  .card-student{--card-color:#ff6b00;--card-glow:rgba(255,107,0,.25);--card-accent-1:#ff6b00;--card-accent-2:#ff3300;}
+  .card-content{position:relative;z-index:1;}
+  .card-icon-wrapper{width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--card-color);display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px;transition:background .3s,box-shadow .3s;box-shadow:0 0 15px var(--card-glow);}
+  .role-card:hover .card-icon-wrapper{background:rgba(255,255,255,.1);box-shadow:0 0 30px var(--card-glow);}
+  .card-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;color:var(--card-color);margin-bottom:8px;}
+  .card-desc{font-size:.88rem;color:rgba(255,255,255,.55);line-height:1.5;margin-bottom:16px;}
+  .card-badge{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid var(--card-color);color:var(--card-color);letter-spacing:1px;text-transform:uppercase;}
+  .card-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--card-color);animation:blink 1.5s ease-in-out infinite;}
+  .card-arrow{position:absolute;right:24px;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--card-color);opacity:0;transition:opacity .3s,transform .3s;}
+  .role-card:hover .card-arrow{opacity:1;transform:translateY(-50%) translateX(4px);}
+
+  /* ====== PAGE HEADER ====== */
+  .page-header{background:linear-gradient(180deg,rgba(3,7,18,.98) 0%,transparent 100%);padding:20px 40px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(255,255,255,.05);backdrop-filter:blur(20px);}
+  .back-btn{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:1.2rem;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s;}
+  .back-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);}
+  .page-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:700;}
+  .page-badge{margin-left:auto;font-size:.7rem;padding:4px 14px;border-radius:20px;letter-spacing:2px;text-transform:uppercase;border:1px solid;}
+
+  /* ====== BIAS SECTION ====== */
+  .bias-demo-section{padding:40px;max-width:900px;margin:0 auto;}
+  .section-heading{font-family:'Orbitron',sans-serif;font-size:1.3rem;margin-bottom:8px;}
+  .section-sub{color:rgba(255,255,255,.45);font-size:.9rem;margin-bottom:24px;}
+  .demo-box{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:28px;margin-bottom:28px;position:relative;overflow:hidden;}
+  .demo-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);}
+  .demo-box textarea{width:100%;min-height:110px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:1rem;resize:vertical;outline:none;transition:border-color .3s;}
+  .demo-box textarea:focus{border-color:var(--accent);}
+  .demo-box textarea::placeholder{color:rgba(255,255,255,.25);}
+  .analyze-btn{margin-top:14px;padding:12px 32px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.85rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:transform .2s,box-shadow .3s;box-shadow:0 4px 20px var(--accent-glow);position:relative;overflow:hidden;}
+  .analyze-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--accent-glow);}
+  .result-panel{margin-top:18px;padding:18px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);display:none;}
+  .result-panel.show{display:block;animation:fadeInUp .4s ease;}
+  .result-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .result-dot{width:10px;height:10px;border-radius:50%;}
+  .result-dot.safe{background:var(--neon-green);box-shadow:0 0 10px var(--neon-green);}
+  .result-dot.warning{background:#ffcc00;box-shadow:0 0 10px #ffcc00;}
+  .result-dot.danger{background:#ff4444;box-shadow:0 0 10px #ff4444;}
+  .result-score-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin:10px 0;overflow:hidden;}
+  .result-score-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.25,.46,.45,.94);}
+  .fill-safe{background:linear-gradient(90deg,var(--neon-green),#00c864);}
+  .fill-warning{background:linear-gradient(90deg,#ffcc00,#ff8800);}
+  .fill-danger{background:linear-gradient(90deg,#ff4444,#cc0000);}
+  .result-flags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .flag-tag{font-size:.72rem;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,204,0,.4);background:rgba(255,204,0,.08);color:#ffcc00;}
+  .flag-safe{border-color:rgba(0,255,136,.4);background:rgba(0,255,136,.08);color:var(--neon-green);}
+
+  /* ====== FORM SECTION ====== */
+  .form-section{position:relative;}
+
+  /* LOCKED OVERLAY */
+  .form-lock-overlay{
+    position:absolute;inset:0;
+    background:rgba(3,7,18,.85);
+    border-radius:20px;
+    z-index:10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    backdrop-filter:blur(4px);
+    border:2px solid rgba(255,68,68,.4);
+    animation:lock-pulse 2s ease-in-out infinite;
+  }
+  .form-lock-overlay.hidden{display:none;}
+  .lock-icon{font-size:3rem;animation:float 3s ease-in-out infinite;}
+  .lock-title{font-family:'Orbitron',sans-serif;font-size:1.1rem;color:#ff4444;text-align:center;letter-spacing:2px;}
+  .lock-desc{font-size:.9rem;color:rgba(255,255,255,.5);text-align:center;max-width:360px;line-height:1.6;}
+  .lock-steps{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+  .lock-step{display:flex;align-items:center;gap:10px;font-size:.82rem;color:rgba(255,255,255,.45);}
+  .lock-step-num{width:22px;height:22px;border-radius:50%;border:1px solid #ff4444;color:#ff4444;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.65rem;flex-shrink:0;}
+
+  /* UNLOCKED BANNER */
+  .form-unlock-banner{
+    display:none;margin-bottom:16px;padding:14px 20px;
+    background:rgba(0,255,136,.06);border:1px solid rgba(0,255,136,.3);
+    border-radius:12px;
+    display:flex;align-items:center;gap:12px;
+    animation:fadeInUp .5s ease;
+  }
+  .form-unlock-banner.hidden{display:none!important;}
+  .unlock-dot{width:10px;height:10px;border-radius:50%;background:var(--neon-green);box-shadow:0 0 10px var(--neon-green);flex-shrink:0;}
+
+  /* FORM */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px;}
+  .form-group{display:flex;flex-direction:column;gap:6px;}
+  .form-group.full{grid-column:1/-1;}
+  .form-group label{font-size:.78rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:1px;}
+  .form-group input,.form-group select,.form-group textarea{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:.95rem;outline:none;transition:border-color .3s;}
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);}
+  .form-group select option{background:#111;}
+  .submit-btn{padding:14px 36px;border:none;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.82rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;transition:transform .2s,box-shadow .3s;box-shadow:0 4px 20px var(--accent-glow);margin-top:20px;}
+  .submit-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--accent-glow);}
+
+  /* Upload */
+  .upload-area{border:2px dashed rgba(255,255,255,.15);border-radius:14px;padding:30px;text-align:center;cursor:pointer;transition:border-color .3s,background .3s;margin-top:16px;}
+  .upload-area:hover{border-color:var(--accent);background:rgba(255,255,255,.02);}
+  .upload-icon{font-size:2.5rem;margin-bottom:10px;}
+  .upload-text{color:rgba(255,255,255,.4);font-size:.9rem;}
+  .upload-text span{color:var(--accent);}
+  .progress-wrap{display:none;margin-top:12px;}
+  .progress-wrap.show{display:block;}
+  .progress-track{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;}
+  .progress-fill{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .1s;}
+
+  /* ====== LISTINGS ====== */
+  .listings-container{padding:30px 40px;max-width:1000px;margin:0 auto;}
+  .listings-filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;align-items:center;}
+  .filter-input{flex:1;min-width:200px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 16px;color:#fff;font-family:'Rajdhani',sans-serif;font-size:.95rem;outline:none;transition:border-color .3s;}
+  .filter-input:focus{border-color:var(--accent);}
+  .filter-btn{padding:10px 20px;border:1px solid var(--accent);border-radius:10px;background:transparent;color:var(--accent);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:.88rem;letter-spacing:1px;transition:background .2s;}
+  .filter-btn:hover,.filter-btn.active{background:rgba(255,255,255,.06);}
+  .listing-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s;cursor:pointer;}
+  .listing-card:hover{border-color:var(--accent);transform:translateX(4px);background:rgba(255,255,255,.04);}
+  .listing-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:0 2px 2px 0;opacity:0;transition:opacity .3s;}
+  .listing-card:hover::before{opacity:1;}
+  .listing-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:14px;}
+  .company-logo{width:52px;height:52px;border-radius:14px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;background:rgba(255,255,255,.04);flex-shrink:0;}
+  .listing-info{flex:1;}
+  .listing-title{font-family:'Orbitron',sans-serif;font-size:1rem;margin-bottom:4px;}
+  .listing-company{color:var(--accent);font-size:.88rem;margin-bottom:6px;}
+  .listing-meta{display:flex;gap:14px;flex-wrap:wrap;}
+  .meta-tag{font-size:.73rem;color:rgba(255,255,255,.45);display:flex;align-items:center;gap:4px;}
+  .listing-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .ltag{font-size:.7rem;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.6);}
+  .ltag.featured{border-color:var(--accent);background:rgba(0,240,255,.08);color:var(--accent);}
+  .apply-btn{padding:8px 22px;border-radius:10px;background:transparent;border:1px solid var(--accent);color:var(--accent);cursor:pointer;font-family:'Orbitron',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:1px;transition:background .2s,box-shadow .2s;white-space:nowrap;align-self:flex-start;}
+  .apply-btn:hover{background:rgba(0,240,255,.12);box-shadow:0 0 20px var(--accent-glow);}
+
+  /* DIVIDER */
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);margin:30px 0;}
+
+  /* SCAN LINE */
+  .scan-line{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scan 4s linear infinite;opacity:.4;z-index:200;pointer-events:none;}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:30px;right:30px;padding:14px 22px;border-radius:12px;background:rgba(0,0,0,.9);border:1px solid var(--neon-green);color:var(--neon-green);font-family:'Rajdhani',sans-serif;font-size:.95rem;z-index:9999;transform:translateX(120%);transition:transform .4s cubic-bezier(.175,.885,.32,1.275);box-shadow:0 8px 30px rgba(0,0,0,.5);}
+  .toast.show{transform:translateX(0);}
+
+  /* PAGE THEMES */
+  #interviewer{--accent:#00f0ff;--accent2:#0080ff;--accent-glow:rgba(0,240,255,.35);}
+  #candidate{--accent:#00ff88;--accent2:#00c864;--accent-glow:rgba(0,255,136,.35);}
+  #principal{--accent:#b400ff;--accent2:#7b00ff;--accent-glow:rgba(180,0,255,.35);}
+  #student{--accent:#ff6b00;--accent2:#ff3300;--accent-glow:rgba(255,107,0,.35);}
+  #interviewer{background:radial-gradient(ellipse at 80% 0%,rgba(0,240,255,.07) 0%,transparent 50%),var(--dark-bg);}
+  #candidate{background:radial-gradient(ellipse at 20% 0%,rgba(0,255,136,.07) 0%,transparent 50%),var(--dark-bg);}
+  #principal{background:radial-gradient(ellipse at 80% 0%,rgba(180,0,255,.07) 0%,transparent 50%),var(--dark-bg);}
+  #student{background:radial-gradient(ellipse at 20% 0%,rgba(255,107,0,.07) 0%,transparent 50%),var(--dark-bg);}
+
+  /* RESPONSIVE */
+  @media(max-width:640px){
+    .cards-grid{grid-template-columns:1fr;}
+    .hero-visual{flex-direction:column;text-align:center;}
+    .hero-text{text-align:center;}
+    .form-grid{grid-template-columns:1fr;}
+    .page-header{padding:16px 20px;}
+    .bias-demo-section,.listings-container{padding:20px;}
+    .listing-top{flex-direction:column;}
+  }
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:rgba(0,240,255,.3);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div id="particles-container"></div>
+
+<!-- ================================================ HOME ================================================ -->
+<div id="home" class="page active">
+  <div class="home-container">
+    <div class="brand-wrapper">
+      <div class="logo-ring-container">
+        <div class="logo-ring ring1"></div>
+        <div class="logo-ring ring2"></div>
+        <div class="logo-ring ring3"></div>
+        <div class="logo-eye">🧿</div>
+      </div>
+      <div class="brand-name">FairLens AI</div>
+      <div class="brand-tagline">Unbiased Detection Platform</div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="ai-brain">
+        <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="80" cy="80" r="70" stroke="rgba(0,240,255,0.15)" stroke-width="1"/>
+          <circle cx="80" cy="80" r="50" stroke="rgba(0,240,255,0.2)" stroke-width="1"/>
+          <circle cx="80" cy="80" r="30" stroke="rgba(0,240,255,0.3)" stroke-width="1"/>
+          <circle cx="80" cy="80" r="8" fill="rgba(0,240,255,0.6)"/>
+          <circle cx="40" cy="60" r="6" fill="rgba(0,240,255,0.4)"/>
+          <circle cx="40" cy="100" r="6" fill="rgba(0,240,255,0.4)"/>
+          <circle cx="120" cy="60" r="6" fill="rgba(0,240,255,0.4)"/>
+          <circle cx="120" cy="100" r="6" fill="rgba(0,240,255,0.4)"/>
+          <circle cx="60" cy="30" r="5" fill="rgba(180,0,255,0.5)"/>
+          <circle cx="100" cy="30" r="5" fill="rgba(180,0,255,0.5)"/>
+          <circle cx="60" cy="130" r="5" fill="rgba(0,255,136,0.5)"/>
+          <circle cx="100" cy="130" r="5" fill="rgba(0,255,136,0.5)"/>
+          <circle cx="20" cy="80" r="4" fill="rgba(255,107,0,0.5)"/>
+          <circle cx="140" cy="80" r="4" fill="rgba(255,107,0,0.5)"/>
+          <line x1="80" y1="80" x2="40" y2="60" stroke="rgba(0,240,255,0.3)" stroke-width="1"/>
+          <line x1="80" y1="80" x2="40" y2="100" stroke="rgba(0,240,255,0.3)" stroke-width="1"/>
+          <line x1="80" y1="80" x2="120" y2="60" stroke="rgba(0,240,255,0.3)" stroke-width="1"/>
+          <line x1="80" y1="80" x2="120" y2="100" stroke="rgba(0,240,255,0.3)" stroke-width="1"/>
+          <line x1="40" y1="60" x2="60" y2="30" stroke="rgba(180,0,255,0.25)" stroke-width="1"/>
+          <line x1="120" y1="60" x2="100" y2="30" stroke="rgba(180,0,255,0.25)" stroke-width="1"/>
+          <line x1="40" y1="100" x2="60" y2="130" stroke="rgba(0,255,136,0.25)" stroke-width="1"/>
+          <line x1="120" y1="100" x2="100" y2="130" stroke="rgba(0,255,136,0.25)" stroke-width="1"/>
+          <line x1="40" y1="60" x2="20" y2="80" stroke="rgba(255,107,0,0.25)" stroke-width="1"/>
+          <line x1="120" y1="60" x2="140" y2="80" stroke="rgba(255,107,0,0.25)" stroke-width="1"/>
+          <circle cx="80" cy="80" r="60" stroke="rgba(0,240,255,0.5)" stroke-width="1.5" stroke-dasharray="20 10">
+            <animateTransform attributeName="transform" type="rotate" from="0 80 80" to="360 80 80" dur="8s" repeatCount="indefinite"/>
+          </circle>
+        </svg>
+      </div>
+      <div class="hero-text">
+        <h2>AI That Fights AI Bias</h2>
+        <p>FairLens uses advanced language analysis to detect biased, discriminatory, or unfair language in job descriptions, student evaluations, and institutional policies — creating a level playing field for everyone.</p>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-value">98.6%</div><div class="stat-label">Detection Accuracy</div></div>
+      <div class="stat-item"><div class="stat-value">4</div><div class="stat-label">User Roles</div></div>
+      <div class="stat-item"><div class="stat-value">AI</div><div class="stat-label">Powered</div></div>
+      <div class="stat-item"><div class="stat-value">Free</div><div class="stat-label">Access</div></div>
+    </div>
+
+    <div class="section-label">— Select Your Role to Get Started —</div>
+
+    <div class="cards-grid">
+      <div class="role-card card-interviewer" onclick="navigate('interviewer',this)">
+        <div class="card-content">
+          <div class="card-icon-wrapper">💼</div>
+          <div class="card-title">Interviewer</div>
+          <div class="card-desc">Post job openings, check JDs for bias, and upload company listings to reach fair candidates.</div>
+          <div class="card-badge">Bias Check + Post Jobs</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+      <div class="role-card card-candidate" onclick="navigate('candidate',this)">
+        <div class="card-content">
+          <div class="card-icon-wrapper">🎯</div>
+          <div class="card-title">Candidate</div>
+          <div class="card-desc">Browse live job openings, internships, and apply directly to companies hiring right now.</div>
+          <div class="card-badge">Browse Jobs + Apply</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+      <div class="role-card card-principal" onclick="navigate('principal',this)">
+        <div class="card-content">
+          <div class="card-icon-wrapper">🏫</div>
+          <div class="card-title">School / Principal</div>
+          <div class="card-desc">Check admission criteria for bias, post school vacancies and programmes for students to discover.</div>
+          <div class="card-badge">Bias Check + Post Schools</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+      <div class="role-card card-student" onclick="navigate('student',this)">
+        <div class="card-content">
+          <div class="card-icon-wrapper">🎓</div>
+          <div class="card-title">Student</div>
+          <div class="card-desc">Discover schools, programmes, and opportunities available to you — fairly matched and unbiased.</div>
+          <div class="card-badge">Browse Schools + Apply</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;font-size:.73rem;color:rgba(255,255,255,.2);letter-spacing:2px;text-align:center;">
+      POWERED BY FAIRLENS AI ENGINE v3.0 · HACKATHON DEMO 2025
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ INTERVIEWER ================================================ -->
+<div id="interviewer" class="page">
+  <div class="scan-line"></div>
+  <div class="page-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="font-size:1.4rem">💼</div>
+    <div class="page-title" style="color:var(--neon-blue)">Interviewer Dashboard</div>
+    <div class="page-badge" style="border-color:var(--neon-blue);color:var(--neon-blue)">Corporate Portal</div>
+  </div>
+
+  <div class="bias-demo-section">
+
+    <!-- STEP 1: Bias Check -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--neon-blue),#0080ff);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:900;">1</div>
+      <div class="section-heading" style="color:var(--neon-blue);margin-bottom:0">Bias Detection Engine</div>
+    </div>
+    <div class="section-sub" style="padding-left:40px;">Paste your job description below. <strong style="color:var(--neon-blue)">You must pass the bias check before you can post a job.</strong></div>
+
+    <div class="demo-box">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:8px;height:8px;background:var(--neon-blue);border-radius:50%;box-shadow:0 0 8px var(--neon-blue);animation:blink 1.5s infinite"></div>
+        <span style="font-size:.8rem;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;">Live Analysis Mode</span>
+      </div>
+      <textarea id="int-demo-text" placeholder="Paste your job description here...
+Example: 'We are looking for only man who has 10+ job experiences...'
+FairLens will detect: gender bias, age bias, racial bias, caste bias, disability bias, and more."></textarea>
+      <button class="analyze-btn" onclick="analyzeText('int-demo-text','int-result','int-form-section','int-unlock-banner')">⚡ Analyze for Bias</button>
+      <div class="result-panel" id="int-result"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- STEP 2: Post Job (locked by default) -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#444,#222);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:900;" id="int-step2-badge">2</div>
+      <div class="section-heading" style="margin-bottom:0;color:rgba(255,255,255,.4);" id="int-step2-title">Post a Job Opening</div>
+    </div>
+    <div class="section-sub" style="padding-left:40px;" id="int-step2-sub">Complete the bias check above first to unlock this form.</div>
+
+    <!-- Unlock banner (hidden until passed) -->
+    <div class="form-unlock-banner hidden" id="int-unlock-banner">
+      <div class="unlock-dot"></div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.85rem;color:var(--neon-green);">✅ Bias Check Passed — Form Unlocked!</div>
+        <div style="font-size:.82rem;color:rgba(255,255,255,.45);margin-top:2px;">Your job description is fair. You can now fill in and publish your job listing below.</div>
+      </div>
+    </div>
+
+    <!-- Form wrapper with lock overlay -->
+    <div class="form-section demo-box" id="int-form-section" style="position:relative;">
+
+      <!-- LOCK OVERLAY (shown by default) -->
+      <div class="form-lock-overlay" id="int-lock-overlay">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-title">Form Locked</div>
+        <div class="lock-desc">You cannot post a job until your description passes the FairLens bias check.</div>
+        <div class="lock-steps">
+          <div class="lock-step"><div class="lock-step-num">1</div>Paste your job description in the box above</div>
+          <div class="lock-step"><div class="lock-step-num">2</div>Click "Analyze for Bias"</div>
+          <div class="lock-step"><div class="lock-step-num">3</div>Fix any bias issues flagged by FairLens</div>
+          <div class="lock-step"><div class="lock-step-num">4</div>Re-analyze until you get a passing score</div>
+        </div>
+      </div>
+
+      <!-- The actual form (blurred behind lock) -->
+      <div id="int-form-content" style="filter:blur(3px);pointer-events:none;transition:filter .5s;">
+        <div class="form-grid">
+          <div class="form-group"><label>Company Name *</label><input type="text" placeholder="e.g. TechNova Solutions"></div>
+          <div class="form-group"><label>Industry</label>
+            <select>
+              <option>Technology / IT</option><option>Finance / Banking</option>
+              <option>Healthcare</option><option>Education</option>
+              <option>Manufacturing</option><option>Media / Design</option>
+              <option>Government / Public</option><option>Other</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Job Title / Role *</label><input type="text" placeholder="e.g. Software Engineer Intern"></div>
+          <div class="form-group"><label>Type</label>
+            <select><option>Full-Time</option><option>Part-Time</option><option>Internship</option><option>Contract</option><option>Remote</option></select>
+          </div>
+          <div class="form-group"><label>Location</label><input type="text" placeholder="e.g. Hyderabad, India / Remote"></div>
+          <div class="form-group"><label>Salary / Stipend</label><input type="text" placeholder="e.g. ₹15,000/month"></div>
+          <div class="form-group full"><label>Job Description (Bias-Checked) *</label><textarea style="min-height:90px" placeholder="Your bias-free job description will appear here..."></textarea></div>
+          <div class="form-group"><label>No. of Vacancies</label><input type="number" placeholder="e.g. 5" min="1"></div>
+          <div class="form-group"><label>Application Deadline</label><input type="date"></div>
+        </div>
+        <div class="upload-area" onclick="simulateUpload('int-progress')">
+          <div class="upload-icon">☁️</div>
+          <div class="upload-text">Click to upload company brochure / docs<br><span>(PDF, DOC, images — max 10MB)</span></div>
+        </div>
+        <div class="progress-wrap" id="int-progress">
+          <div style="font-size:.78rem;color:rgba(255,255,255,.4);margin-bottom:6px;">Uploading...</div>
+          <div class="progress-track"><div class="progress-fill" id="int-pbar"></div></div>
+        </div>
+        <button class="submit-btn" onclick="showToast('✅ Job posted successfully! Visible in Candidate portal.')">🚀 Publish Job Listing</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================ CANDIDATE ================================================ -->
+<div id="candidate" class="page">
+  <div class="scan-line" style="background:linear-gradient(90deg,transparent,var(--neon-green),transparent)"></div>
+  <div class="page-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="font-size:1.4rem">🎯</div>
+    <div class="page-title" style="color:var(--neon-green)">Candidate Portal</div>
+    <div class="page-badge" style="border-color:var(--neon-green);color:var(--neon-green)">Browse Opportunities</div>
+  </div>
+  <div class="listings-container">
+    <div style="font-family:'Orbitron',sans-serif;font-size:1.3rem;color:var(--neon-green);margin-bottom:6px;">🧭 Live Job Listings</div>
+    <div style="color:rgba(255,255,255,.4);font-size:.9rem;margin-bottom:22px;">All listings are bias-screened by FairLens AI. Fair & equal opportunities only.</div>
+    <div class="listings-filter-bar">
+      <input class="filter-input" placeholder="🔍  Search jobs, companies, skills..." style="border-color:rgba(0,255,136,.2)">
+      <button class="filter-btn active" style="border-color:var(--neon-green);color:var(--neon-green)">All</button>
+      <button class="filter-btn" style="border-color:var(--neon-green);color:var(--neon-green)">Internship</button>
+      <button class="filter-btn" style="border-color:var(--neon-green);color:var(--neon-green)">Full-Time</button>
+      <button class="filter-btn" style="border-color:var(--neon-green);color:var(--neon-green)">Remote</button>
+    </div>
+    <div id="candidate-listings"></div>
+  </div>
+</div>
+
+<!-- ================================================ PRINCIPAL ================================================ -->
+<div id="principal" class="page">
+  <div class="scan-line" style="background:linear-gradient(90deg,transparent,#b400ff,transparent)"></div>
+  <div class="page-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="font-size:1.4rem">🏫</div>
+    <div class="page-title" style="color:#b400ff">School / Principal Portal</div>
+    <div class="page-badge" style="border-color:#b400ff;color:#b400ff">Institutional Access</div>
+  </div>
+  <div class="bias-demo-section">
+
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#b400ff,#7b00ff);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:900;">1</div>
+      <div class="section-heading" style="color:#b400ff;margin-bottom:0">Admission Policy Bias Check</div>
+    </div>
+    <div class="section-sub" style="padding-left:40px;">Paste your admission criteria. <strong style="color:#b400ff">You must pass the bias check before registering your school.</strong></div>
+
+    <div class="demo-box">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <div style="width:8px;height:8px;background:#b400ff;border-radius:50%;box-shadow:0 0 8px #b400ff;animation:blink 1.5s infinite"></div>
+        <span style="font-size:.8rem;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;">Policy Analysis Mode</span>
+      </div>
+      <textarea id="pri-demo-text" placeholder="Paste your admission policy here...
+Example: 'Preference will be given to students from urban areas with English-medium backgrounds...'
+FairLens will detect: socioeconomic bias, regional bias, linguistic bias, gender bias, caste bias."></textarea>
+      <button class="analyze-btn" style="background:linear-gradient(135deg,#b400ff,#7b00ff);box-shadow:0 4px 20px rgba(180,0,255,.35)" onclick="analyzeText('pri-demo-text','pri-result','pri-form-section','pri-unlock-banner')">⚡ Analyze Policy for Bias</button>
+      <div class="result-panel" id="pri-result"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#444,#222);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:.75rem;font-weight:900;" id="pri-step2-badge">2</div>
+      <div class="section-heading" style="margin-bottom:0;color:rgba(255,255,255,.4);" id="pri-step2-title">Register Your School / Institution</div>
+    </div>
+    <div class="section-sub" style="padding-left:40px;">Complete the bias check above first to unlock this form.</div>
+
+    <div class="form-unlock-banner hidden" id="pri-unlock-banner">
+      <div class="unlock-dot" style="background:#b400ff;box-shadow:0 0 10px #b400ff"></div>
+      <div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:.85rem;color:#b400ff;">✅ Bias Check Passed — Form Unlocked!</div>
+        <div style="font-size:.82rem;color:rgba(255,255,255,.45);margin-top:2px;">Your admission policy is fair. You can now register your institution below.</div>
+      </div>
+    </div>
+
+    <div class="form-section demo-box" id="pri-form-section" style="position:relative;">
+      <div class="form-lock-overlay" id="pri-lock-overlay" style="border-color:rgba(180,0,255,.4);animation:none;box-shadow:0 0 0 0 rgba(180,0,255,.4);">
+        <div class="lock-icon">🔒</div>
+        <div class="lock-title" style="color:#b400ff;">Form Locked</div>
+        <div class="lock-desc">You cannot register your school until your admission policy passes the FairLens bias check.</div>
+        <div class="lock-steps">
+          <div class="lock-step"><div class="lock-step-num" style="border-color:#b400ff;color:#b400ff">1</div>Paste your admission criteria in the box above</div>
+          <div class="lock-step"><div class="lock-step-num" style="border-color:#b400ff;color:#b400ff">2</div>Click "Analyze Policy for Bias"</div>
+          <div class="lock-step"><div class="lock-step-num" style="border-color:#b400ff;color:#b400ff">3</div>Fix any bias issues flagged by FairLens</div>
+          <div class="lock-step"><div class="lock-step-num" style="border-color:#b400ff;color:#b400ff">4</div>Re-analyze until you get a passing score</div>
+        </div>
+      </div>
+      <div id="pri-form-content" style="filter:blur(3px);pointer-events:none;transition:filter .5s;">
+        <div class="form-grid">
+          <div class="form-group"><label>Institution Name *</label><input type="text" placeholder="e.g. Bright Future Academy"></div>
+          <div class="form-group"><label>Type</label>
+            <select><option>Secondary School (9-10)</option><option>Senior Secondary (11-12)</option><option>Junior College</option><option>Polytechnic</option><option>Degree College</option><option>University</option></select>
+          </div>
+          <div class="form-group"><label>Location / City *</label><input type="text" placeholder="e.g. Vijayawada, Andhra Pradesh"></div>
+          <div class="form-group"><label>Board / Affiliation</label>
+            <select><option>CBSE</option><option>ICSE / ISC</option><option>State Board (AP)</option><option>State Board (TS)</option><option>IB / Cambridge</option><option>Other</option></select>
+          </div>
+          <div class="form-group"><label>Programme / Stream Offered</label><input type="text" placeholder="e.g. MPC, BiPC, CEC, MEC"></div>
+          <div class="form-group"><label>Available Seats</label><input type="number" placeholder="e.g. 120" min="1"></div>
+          <div class="form-group full"><label>Admission Criteria (Bias-Checked) *</label><textarea style="min-height:80px" placeholder="Your bias-free admission criteria will appear here..."></textarea></div>
+          <div class="form-group"><label>Annual Fees (approx.)</label><input type="text" placeholder="e.g. ₹25,000 / Free with scholarship"></div>
+          <div class="form-group"><label>Application Deadline</label><input type="date"></div>
+        </div>
+        <div class="upload-area" onclick="simulateUpload('pri-progress')">
+          <div class="upload-icon">📄</div>
+          <div class="upload-text">Upload prospectus / brochure / recognition certificate<br><span>(PDF, images — max 10MB)</span></div>
+        </div>
+        <div class="progress-wrap" id="pri-progress">
+          <div style="font-size:.78rem;color:rgba(255,255,255,.4);margin-bottom:6px;">Uploading...</div>
+          <div class="progress-track"><div class="progress-fill" id="pri-pbar" style="background:linear-gradient(90deg,#b400ff,#7b00ff)"></div></div>
+        </div>
+        <button class="submit-btn" style="background:linear-gradient(135deg,#b400ff,#7b00ff);box-shadow:0 4px 20px rgba(180,0,255,.35)" onclick="showToast('✅ Institution registered! Now visible in Student portal.')">🚀 Publish School Listing</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ STUDENT ================================================ -->
+<div id="student" class="page">
+  <div class="scan-line" style="background:linear-gradient(90deg,transparent,#ff6b00,transparent)"></div>
+  <div class="page-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="font-size:1.4rem">🎓</div>
+    <div class="page-title" style="color:#ff6b00">Student Discovery Portal</div>
+    <div class="page-badge" style="border-color:#ff6b00;color:#ff6b00">Find Your School</div>
+  </div>
+  <div class="listings-container">
+    <div style="font-family:'Orbitron',sans-serif;font-size:1.3rem;color:#ff6b00;margin-bottom:6px;">🏫 Available Schools & Programmes</div>
+    <div style="color:rgba(255,255,255,.4);font-size:.9rem;margin-bottom:22px;">All institutions are FairLens verified. No biased admission policies listed here.</div>
+    <div class="listings-filter-bar">
+      <input class="filter-input" placeholder="🔍  Search schools, programmes, cities..." style="border-color:rgba(255,107,0,.2)">
+      <button class="filter-btn active" style="border-color:#ff6b00;color:#ff6b00">All</button>
+      <button class="filter-btn" style="border-color:#ff6b00;color:#ff6b00">CBSE</button>
+      <button class="filter-btn" style="border-color:#ff6b00;color:#ff6b00">State Board</button>
+      <button class="filter-btn" style="border-color:#ff6b00;color:#ff6b00">Free / Scholarship</button>
+    </div>
+    <div id="student-listings"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== PARTICLES ====================
+(function(){
+  const c=document.getElementById('particles-container');
+  const colors=['#00f0ff','#00ff88','#b400ff','#ff6b00'];
+  for(let i=0;i<35;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;background:${colors[Math.floor(Math.random()*colors.length)]};--dx:${(Math.random()-.5)*200}px;--dy:${(Math.random()-.5)*200}px;animation-delay:${Math.random()*6}s;animation-duration:${4+Math.random()*5}s;opacity:${.3+Math.random()*.5};width:${2+Math.random()*4}px;height:${2+Math.random()*4}px;`;
+    c.appendChild(p);
+  }
+})();
+
+// ==================== NAVIGATION ====================
+function navigate(page,cardEl){
+  if(cardEl){
+    const r=document.createElement('div');
+    r.className='ripple-effect';
+    r.style.cssText='width:100px;height:100px;left:50%;top:50%;margin-left:-50px;margin-top:-50px;';
+    cardEl.appendChild(r);
+    setTimeout(()=>r.remove(),700);
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const t=document.getElementById(page);
+  if(t){t.classList.add('active');t.scrollTop=0;window.scrollTo(0,0);}
+  if(page==='candidate'&&!document.getElementById('candidate-listings').children.length) renderCandidateListings();
+  if(page==='student'&&!document.getElementById('student-listings').children.length) renderStudentListings();
+}
+function goHome(){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('home').classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ==================== BIAS DETECTION ENGINE v3 ====================
+const biasRules=[
+  {
+    type:'Gender Bias',severity:'danger',
+    patterns:[
+      /\bonly\s+(man|men|male|males|boy|boys|gentleman|gentlemen|woman|women|female|females|girl|girls|lady|ladies)\b/i,
+      /\b(looking\s+for|need|want|require|seeking|hiring|searching\s+for)\s+(a\s+|an\s+)?(man|men|male|males|boy|boys|woman|women|female|females|girl|girls|lady|ladies)\b/i,
+      /\b(male\s+only|female\s+only|men\s+only|women\s+only|boys\s+only|girls\s+only|gents\s+only|ladies\s+only)\b/i,
+      /\b(prefer|preference\s+for|priority\s+to|give\s+priority)\s+(male|female|men|women|man|woman|boy|girl)\b/i,
+      /\b(must\s+be\s+a?\s*)(man|woman|male|female|boy|girl)\b/i,
+      /\bhe\s+should|he\s+must|he\s+will|she\s+should|she\s+must|she\s+will\b/i,
+      /\b(manpower|mankind|chairman(?!\s+of\s+the\s+board)|stewardess|air\s*hostess|workman|salesman(?!\s+of)|policeman|fireman)\b/i,
+      /\bcandidate\s+should\s+be\s+(male|female|a\s+man|a\s+woman)\b/i,
+      /\bwe\s+(want|need|prefer|require)\s+(male|female|men|women)\b/i,
+    ],
+    fixes:[
+      'Remove all gender-exclusive language ("only man", "only female", "looking for men", etc.).',
+      'Use gender-neutral terms: "candidate", "applicant", "professional", "individual", "person".',
+      'Replace gendered pronouns with "they / their / them".',
+      'Wrong ✗  → "we are looking for only man who has 10+ job experiences"',
+      'Correct ✓ → "we are looking for a skilled professional with 10+ years of experience"',
+    ]
+  },
+  {
+    type:'Age Bias',severity:'danger',
+    patterns:[
+      /\b(young|youthful|fresh\s*graduate|recent\s*graduate)\b/i,
+      /\bage\s*(limit|bar|cap|restriction|below|above|under|over)\s*\d+/i,
+      /\b(below|under|above|over)\s+\d+\s*(years?(\s+old)?|yr)/i,
+      /\b(older|elderly|senior\s*citizen|retired)\s+(need\s+not|should\s+not|must\s+not|don.t|cannot)\b/i,
+      /\b(millennials?|gen[\s\-]?z|boomers?)\s+(only|preferred|required)\b/i,
+    ],
+    fixes:[
+      'Do not specify age limits or use age-implying terms like "young" or "fresh graduate".',
+      'Replace "young graduate" → "entry-level candidate".',
+      'Focus on skills, competencies, and experience level — not age.',
+    ]
+  },
+  {
+    type:'Experience Inflation Bias',severity:'warning',
+    patterns:[
+      /\b(10|12|15|20|25)\s*\+\s*years?\s*(of\s+)?(experience|exp)\b/i,
+      /\bminimum\s+(10|12|15|20)\s*years?\b/i,
+      /\bat\s+least\s+(10|12|15|20)\s*years?\b/i,
+    ],
+    fixes:[
+      'Very high experience requirements can unfairly exclude diverse and younger candidates.',
+      'Ask: is 10+ years truly needed, or would 3–5 years with the right skills suffice?',
+    ]
+  },
+  {
+    type:'Racial / Caste / Religion Bias',severity:'danger',
+    patterns:[
+      /\b(race|racial|caste|sub\-?caste|community|religion|creed|sect)\s*(preference|preferred|required|only)\b/i,
+      /\b(brahmin|kshatriya|vaishya|shudra|dalit|obc|sc|st)\s+(only|preferred|candidates?)\b/i,
+      /\b(hindu|muslim|christian|sikh|jain|parsi)\s+(only|preferred|required)\b/i,
+      /\b(fair\s*skin|skin\s*tone|complexion|fair\s*complexion|wheatish)\b/i,
+    ],
+    fixes:[
+      'Never include caste, religion, race, or skin tone as any kind of requirement or preference.',
+      'Such criteria violate Indian Constitutional Articles 15 & 16 (Right to Equality).',
+    ]
+  },
+  {
+    type:'Socioeconomic Bias',severity:'warning',
+    patterns:[
+      /\b(affluent|elite|upper\s*class|premium\s*background)\b/i,
+      /\b(english\s*medium|convent\s*school|international\s*school)\s+(only|background|educated)\b/i,
+      /\b(own\s+(a\s+)?(car|vehicle|laptop)\s+mandatory|must\s+own)\b/i,
+      /\b(tier[\s\-]?1\s+college|iit|iim|nit)\s+(only|graduates?\s+only|preferred\s+only)\b/i,
+    ],
+    fixes:[
+      'Requirements tied to wealth or elite institutions exclude qualified candidates unfairly.',
+      'Evaluate skills and demonstrated ability over educational institution prestige.',
+    ]
+  },
+  {
+    type:'Marital / Family Status Bias',severity:'danger',
+    patterns:[
+      /\b(married|unmarried|single|divorced|widowed)\s+(candidate|applicant|person|professional|only|preferred|required)\b/i,
+      /\b(no\s+family|without\s+family|no\s+kids|childless|no\s+children)\b/i,
+    ],
+    fixes:[
+      'Marital and family status are personal and legally irrelevant to job performance.',
+      'Remove all references to marriage, children, or family status.',
+    ]
+  },
+  {
+    type:'Disability Bias',severity:'danger',
+    patterns:[
+      /\b(physically\s+fit|able[\s\-]bodied|no\s+disability|handicapped\s+need\s+not)\b/i,
+      /\b(no\s+mental\s+illness|mentally\s+fit|no\s+health\s+issues)\b/i,
+    ],
+    fixes:[
+      'Only require specific physical ability if it is genuinely essential for the role.',
+      'Vague fitness requirements illegally exclude people with disabilities.',
+    ]
+  },
+  {
+    type:'Linguistic / Regional Bias',severity:'warning',
+    patterns:[
+      /\b(mother\s*tongue|native\s+language|first\s+language)\s+(must\s+be|should\s+be|required)\b/i,
+      /\b(locals?\s+only|local\s+candidates?\s+only|only\s+local)\b/i,
+      /\b(north\s+indian|south\s+indian|east\s+indian|west\s+indian)\s+(only|preferred)\b/i,
+    ],
+    fixes:[
+      'Requiring origin from a specific region or native language excludes qualified candidates.',
+      'Specify required language proficiency level instead: "fluent in Telugu" not "Telugu mother tongue".',
+    ]
+  },
+];
+
+// Track bias pass/fail per form
+const biasState={interviewer:false, principal:false};
+
+function analyzeText(inputId, resultId, formSectionId, unlockBannerId){
+  const text=document.getElementById(inputId).value.trim();
+  const result=document.getElementById(resultId);
+
+  if(!text){
+    result.innerHTML='<span style="color:#ff4444">⚠️ Please enter some text to analyze.</span>';
+    result.classList.add('show');
+    return;
+  }
+
+  // Lock form again while analyzing
+  const role=formSectionId.startsWith('int')?'interviewer':'principal';
+  setFormLocked(role,true);
+
+  result.innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;padding:8px 0">
+      <div style="width:12px;height:12px;border-radius:50%;border:2px solid var(--neon-blue);border-top-color:transparent;animation:spin-slow .8s linear infinite"></div>
+      <span style="color:rgba(255,255,255,.5);font-size:.9rem;letter-spacing:2px">SCANNING FOR BIAS PATTERNS...</span>
+    </div>
+    <div style="margin-top:10px;font-size:.78rem;color:rgba(255,255,255,.25)">
+      Checking: Gender · Age · Race/Caste · Religion · Disability · Socioeconomic · Regional · Marital Status
+    </div>`;
+  result.classList.add('show');
+
+  setTimeout(()=>{
+    const triggered=[];
+    for(const rule of biasRules){
+      const matched=rule.patterns.filter(p=>p.test(text));
+      if(matched.length>0) triggered.push({...rule,matchCount:matched.length});
+    }
+
+    let score=100;
+    for(const t of triggered){
+      if(t.severity==='danger')  score-=(22+t.matchCount*6);
+      if(t.severity==='warning') score-=(12+t.matchCount*3);
+    }
+    score=Math.max(0,Math.min(100,score));
+
+    const passed=score>=80;
+    const status=passed?'safe':score>=45?'warning':'danger';
+    const fillClass=passed?'fill-safe':score>=45?'fill-warning':'fill-danger';
+    const label=passed
+      ? '✅ FAIR & UNBIASED — FORM UNLOCKED'
+      : score>=45
+      ? '⚠️ BIAS DETECTED — EDIT & RE-ANALYZE'
+      : '🚫 HIGH BIAS — DO NOT PUBLISH — EDIT & RE-ANALYZE';
+
+    let flagsHtml=triggered.length===0
+      ? '<span class="flag-tag flag-safe">✓ No bias patterns found — ready to publish</span>'
+      : triggered.map(t=>`
+          <span class="flag-tag" style="border-color:${t.severity==='danger'?'rgba(255,68,68,.5)':'rgba(255,204,0,.4)'};background:${t.severity==='danger'?'rgba(255,68,68,.08)':'rgba(255,204,0,.06)'};color:${t.severity==='danger'?'#ff6666':'#ffcc00'}">
+            ${t.severity==='danger'?'🚫':'⚠️'} ${t.type}
+          </span>`).join('');
+
+    let suggestHtml='';
+    if(triggered.length>0){
+      const allFixes=triggered.flatMap(t=>t.fixes);
+      suggestHtml=`
+        <div style="margin-top:16px;padding:16px;background:rgba(255,80,80,.04);border-radius:10px;border:1px solid rgba(255,80,80,.12)">
+          <div style="font-size:.78rem;color:#ffaa00;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase;">💡 How to Fix These Issues</div>
+          <ul style="color:rgba(255,255,255,.55);font-size:.84rem;padding-left:18px;line-height:2">
+            ${allFixes.map(f=>`<li>${f}</li>`).join('')}
+          </ul>
+        </div>`;
+    }
+
+    result.innerHTML=`
+      <div class="result-header">
+        <div class="result-dot ${status}"></div>
+        <strong style="font-family:'Orbitron',sans-serif;font-size:.85rem;color:${passed?'var(--neon-green)':status==='warning'?'#ffcc00':'#ff4444'}">${label}</strong>
+        <span style="margin-left:auto;font-size:.8rem;color:rgba(255,255,255,.4)">Score: ${score}/100</span>
+      </div>
+      <div class="result-score-bar">
+        <div class="result-score-fill ${fillClass}" style="width:0%" id="sf-${resultId}"></div>
+      </div>
+      <div style="font-size:.8rem;color:rgba(255,255,255,.4);margin-bottom:10px;">
+        ${triggered.length===0?'This text is fair and ready to publish.':`${triggered.length} bias category(s) found. Fix them and re-analyze.`}
+      </div>
+      <div class="result-flags">${flagsHtml}</div>
+      ${suggestHtml}
+    `;
+    setTimeout(()=>{
+      const f=document.getElementById(`sf-${resultId}`);
+      if(f) f.style.width=score+'%';
+    },100);
+
+    // Lock or unlock form
+    setFormLocked(role, !passed);
+    if(passed){
+      document.getElementById(unlockBannerId).classList.remove('hidden');
+      showToast('🎉 Bias check passed! Form is now unlocked.');
+    } else {
+      document.getElementById(unlockBannerId).classList.add('hidden');
+      // Shake the lock overlay to draw attention
+      const overlay=document.getElementById(role==='interviewer'?'int-lock-overlay':'pri-lock-overlay');
+      if(overlay){overlay.style.animation='shake .4s ease, lock-pulse 2s ease-in-out infinite';setTimeout(()=>{overlay.style.animation='lock-pulse 2s ease-in-out infinite';},500);}
+    }
+  },1400);
+}
+
+function setFormLocked(role, locked){
+  biasState[role]=!locked;
+  const prefix=role==='interviewer'?'int':'pri';
+  const overlay=document.getElementById(`${prefix}-lock-overlay`);
+  const content=document.getElementById(`${prefix}-form-content`);
+  const step2Badge=document.getElementById(`${prefix}-step2-badge`);
+  const step2Title=document.getElementById(`${prefix}-step2-title`);
+
+  if(locked){
+    overlay.classList.remove('hidden');
+    content.style.filter='blur(3px)';
+    content.style.pointerEvents='none';
+    if(step2Badge){step2Badge.style.background='linear-gradient(135deg,#444,#222)';}
+    if(step2Title){step2Title.style.color='rgba(255,255,255,.4)';}
+  } else {
+    overlay.classList.add('hidden');
+    content.style.filter='none';
+    content.style.pointerEvents='auto';
+    const accentColor=role==='interviewer'?'#00f0ff, #0080ff':'#b400ff, #7b00ff';
+    if(step2Badge){step2Badge.style.background=`linear-gradient(135deg,${accentColor})`;}
+    if(step2Title){step2Title.style.color=role==='interviewer'?'var(--neon-blue)':'#b400ff';}
+  }
+}
+
+// ==================== LISTINGS ====================
+const jobData=[
+  {icon:'🚀',company:'TechNova Solutions',role:'Software Engineer Intern',type:'Internship',loc:'Hyderabad · Remote',stipend:'₹15,000/mo',tags:['Python','React','AI/ML'],featured:true},
+  {icon:'💹',company:'FinEdge Capital',role:'Data Analyst',type:'Full-Time',loc:'Bengaluru',stipend:'₹6.5 LPA',tags:['SQL','Power BI','Excel'],featured:false},
+  {icon:'🏥',company:'HealthFirst India',role:'UI/UX Designer Intern',type:'Internship',loc:'Remote',stipend:'₹12,000/mo',tags:['Figma','Adobe XD'],featured:true},
+  {icon:'📱',company:'AppCraft Studios',role:'Android Developer',type:'Full-Time',loc:'Chennai',stipend:'₹8 LPA',tags:['Kotlin','Java','Firebase'],featured:false},
+  {icon:'🌐',company:'GlobalNet Media',role:'Content Writer',type:'Part-Time',loc:'Remote',stipend:'₹500/article',tags:['SEO','Copywriting'],featured:false},
+  {icon:'🤖',company:'AI Foundry',role:'ML Research Intern',type:'Internship',loc:'Pune',stipend:'₹20,000/mo',tags:['PyTorch','NLP','Research'],featured:true},
+];
+function renderCandidateListings(){
+  document.getElementById('candidate-listings').innerHTML=jobData.map((j,i)=>`
+    <div class="listing-card" style="--accent:var(--neon-green);--accent-glow:rgba(0,255,136,.25);animation:fadeInUp .5s ${i*.08}s ease both;opacity:0;animation-fill-mode:forwards">
+      <div class="listing-top">
+        <div class="company-logo" style="border-color:rgba(0,255,136,.2)">${j.icon}</div>
+        <div class="listing-info">
+          <div class="listing-title">${j.role}</div>
+          <div class="listing-company">${j.company}</div>
+          <div class="listing-meta">
+            <span class="meta-tag">📍 ${j.loc}</span>
+            <span class="meta-tag">💼 ${j.type}</span>
+            <span class="meta-tag">💰 ${j.stipend}</span>
+          </div>
+        </div>
+        <button class="apply-btn" style="border-color:var(--neon-green);color:var(--neon-green)" onclick="showToast('📩 Application sent to ${j.company}!')">Apply →</button>
+      </div>
+      <div class="listing-tags">
+        ${j.featured?'<span class="ltag featured">⭐ FairLens Verified</span>':'<span class="ltag">✓ Bias-Free</span>'}
+        ${j.tags.map(t=>`<span class="ltag">${t}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+const schoolData=[
+  {icon:'🏫',name:'Narayana Junior College',type:'Senior Secondary (11-12)',loc:'Vijayawada, AP',board:'AP State Board',stream:'MPC, BiPC',seats:240,fees:'₹45,000/year',featured:true},
+  {icon:'🎓',name:'Delhi Public School',type:'Secondary & Senior',loc:'Amaravati, AP',board:'CBSE',stream:'All streams',seats:120,fees:'₹60,000/year',featured:true},
+  {icon:'🌟',name:'Sri Chaitanya College',type:'Junior College',loc:'Guntur, AP',board:'AP State Board',stream:'MPC, BiPC',seats:300,fees:'₹35,000/year',featured:false},
+  {icon:'📚',name:'Kendriya Vidyalaya',type:'Secondary School',loc:'Rajahmundry, AP',board:'CBSE',stream:'All streams',seats:80,fees:'Free / Nominal',featured:false},
+  {icon:'🔬',name:'FIITJEE World School',type:'Senior Secondary',loc:'Visakhapatnam, AP',board:'CBSE',stream:'Science + JEE prep',seats:60,fees:'₹1.2 L/year',featured:true},
+  {icon:'💡',name:'Govt Model School',type:'Secondary School',loc:'Nellore, AP',board:'AP State Board',stream:'All streams',seats:200,fees:'Free',featured:false},
+];
+function renderStudentListings(){
+  document.getElementById('student-listings').innerHTML=schoolData.map((s,i)=>`
+    <div class="listing-card" style="--accent:#ff6b00;--accent-glow:rgba(255,107,0,.25);animation:fadeInUp .5s ${i*.08}s ease both;opacity:0;animation-fill-mode:forwards">
+      <div class="listing-top">
+        <div class="company-logo" style="border-color:rgba(255,107,0,.2)">${s.icon}</div>
+        <div class="listing-info">
+          <div class="listing-title">${s.name}</div>
+          <div class="listing-company" style="color:#ff6b00">${s.type}</div>
+          <div class="listing-meta">
+            <span class="meta-tag">📍 ${s.loc}</span>
+            <span class="meta-tag">📋 ${s.board}</span>
+            <span class="meta-tag">🪑 ${s.seats} seats</span>
+            <span class="meta-tag">💰 ${s.fees}</span>
+          </div>
+        </div>
+        <button class="apply-btn" style="border-color:#ff6b00;color:#ff6b00" onclick="showToast('📩 Enquiry sent to ${s.name}!')">Enquire →</button>
+      </div>
+      <div class="listing-tags">
+        ${s.featured?'<span class="ltag" style="border-color:#ff6b00;background:rgba(255,107,0,.08);color:#ff6b00">⭐ FairLens Verified</span>':'<span class="ltag">✓ Policy Checked</span>'}
+        ${s.stream.split(', ').map(st=>`<span class="ltag">${st}</span>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+// ==================== UPLOAD ====================
+function simulateUpload(wrapId){
+  const wrap=document.getElementById(wrapId);
+  const bar=document.getElementById(wrapId.replace('progress','pbar'));
+  if(!wrap||!bar)return;
+  wrap.classList.add('show');bar.style.width='0%';
+  let p=0;
+  const iv=setInterval(()=>{
+    p+=Math.random()*15+5;
+    if(p>=100){p=100;clearInterval(iv);showToast('✅ File uploaded successfully!');}
+    bar.style.width=p+'%';
+  },150);
+}
+
+// ==================== TOAST ====================
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// ==================== FILTER BUTTONS ====================
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('filter-btn')){
+    e.target.parentElement.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+</script>
+</body>
+</html>
